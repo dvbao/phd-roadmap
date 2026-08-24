@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhD Roadmap  Bao Van Dang</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#F4F6F4;
+    --ink:#1B2321;
+    --sub:#5C6660;
+    --line:#DCE2DE;
+    --card:#FFFFFF;
+
+    --scope-bg:#0C1E1B;
+    --scope-grid:rgba(158, 216, 178, 0.09);
+    --amber:#E3B15C;
+    --amber-dim:#8A6E3C;
+    --trigger:#E2622F;
+    --trigger-glow:rgba(226,98,47,0.45);
+
+    --shadow: 0 8px 30px rgba(12,30,27,0.10);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Inter',sans-serif; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif; margin:0;}
+
+  .wrap{max-width:760px; margin:0 auto; padding:56px 20px 100px;}
+
+  /* ---------- Header ---------- */
+  header{margin-bottom:8px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--amber-dim); margin-bottom:10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--trigger); box-shadow:0 0 0 3px rgba(226,98,47,.18);}
+  h1{font-size:clamp(28px,5vw,40px); font-weight:700; margin-bottom:10px; letter-spacing:-.01em;}
+  header p{color:var(--sub); max-width:520px; margin:0 0 20px; font-size:15px;}
+  .meta{display:flex; flex-wrap:wrap; gap:24px; font-size:12.5px; color:var(--sub); font-family:'JetBrains Mono',monospace;}
+  .meta b{color:var(--ink); display:block; font-size:13.5px; font-family:'Inter',sans-serif; font-weight:600;}
+
+  .callout{
+    margin-top:28px; background:#FBF0E3; border:1px solid #ecd3ab; border-left:4px solid var(--amber);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:#5c4a26;
+  }
+  .callout b{color:#8a5a1e;}
+
+  /* ---------- Scope panel / timeline ---------- */
+  .scope{
+    position:relative; margin-top:44px;
+    background:var(--scope-bg); border-radius:14px; padding:36px 24px 36px 0;
+    background-image:
+      repeating-linear-gradient(to bottom, var(--scope-grid) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(to right, var(--scope-grid) 0 1px, transparent 1px 34px);
+    box-shadow: inset 0 0 60px rgba(0,0,0,.25), var(--shadow);
+  }
+  .scope-label{
+    position:absolute; top:14px; left:24px; font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:.12em; text-transform:uppercase; color:rgba(227,177,92,.55);
+  }
+  .scope-label .live{color:var(--trigger); }
+
+  .timeline{position:relative; padding-left:64px;}
+  .spine{
+    position:absolute; left:36px; top:6px; bottom:6px; width:2px;
+    background:repeating-linear-gradient(to bottom, var(--amber-dim) 0 6px, transparent 6px 12px);
+    opacity:.55;
+  }
+
+  .node{
+    position:relative; margin-bottom:6px;
+    opacity:0; transform:translateY(14px);
+    transition:opacity .55s ease, transform .55s ease;
+  }
+  .node.in-view{opacity:1; transform:translateY(0);}
+
+  .node-btn{
+    all:unset; cursor:pointer; display:flex; align-items:flex-start; gap:16px;
+    width:100%; padding:12px 12px 12px 0; border-radius:10px;
+    transition:background .18s ease;
+  }
+  .node-btn:hover, .node-btn:focus-visible{background:rgba(227,177,92,.07);}
+  .node-btn:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+  .marker{
+    position:absolute; left:-28px; top:14px; width:16px; height:16px;
+    border-radius:50%; background:var(--scope-bg); border:2.5px solid var(--amber);
+    flex-shrink:0; z-index:2;
+  }
+  .node-btn:hover .marker{background:var(--amber); box-shadow:0 0 0 5px rgba(227,177,92,.18);}
+
+  .node.current .marker{
+    background:var(--trigger); border-color:var(--trigger);
+    box-shadow:0 0 0 5px rgba(226,98,47,.28);
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 5px rgba(226,98,47,.28);}
+    50%{box-shadow:0 0 0 9px rgba(226,98,47,.10);}
+  }
+
+  .node.milestone .marker{
+    left:-31px; top:10px; width:22px; height:22px; border-radius:5px;
+    transform:rotate(45deg); border-color:var(--trigger); background:var(--scope-bg);
+  }
+  .node.milestone .node-btn:hover .marker{background:var(--trigger); box-shadow:0 0 0 5px rgba(226,98,47,.22);}
+
+  .node-body{flex:1; min-width:0;}
+  .node-tag{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--amber); opacity:.85; margin-bottom:3px;
+  }
+  .node.milestone .node-tag{color:var(--trigger);}
+  .node-title{color:#F2F0E9; font-weight:600; font-size:16px; font-family:'Space Grotesk',sans-serif;}
+  .node-date{color:rgba(230,232,226,.45); font-size:12px; font-family:'JetBrains Mono',monospace; margin-top:2px;}
+  .node.current .node-title::after{
+    content:'CURRENTLY HERE'; margin-left:10px; font-family:'JetBrains Mono',monospace; font-size:9.5px;
+    background:var(--trigger); color:#fff; padding:2px 7px; border-radius:10px; letter-spacing:.06em; vertical-align:middle;
+  }
+  .chevron{color:rgba(227,177,92,.4); font-size:18px; margin-left:auto; padding-top:2px; flex-shrink:0;}
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(10,18,16,.55); backdrop-filter:blur(3px);
+    display:flex; align-items:flex-start; justify-content:center; padding:6vh 20px;
+    opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:100; overflow-y:auto;
+  }
+  .modal-backdrop.open{opacity:1; pointer-events:auto;}
+  .modal{
+    background:var(--card); border-radius:14px; max-width:520px; width:100%;
+    padding:28px 28px 24px; box-shadow:0 20px 60px rgba(0,0,0,.3);
+    transform:scale(.96) translateY(8px); transition:transform .22s ease;
+  }
+  .modal-backdrop.open .modal{transform:scale(1) translateY(0);}
+  .modal-top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:4px;}
+  .modal-tag{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--amber-dim); background:#FBF0E3; padding:3px 10px; border-radius:12px; display:inline-block;
+  }
+  .modal.is-milestone .modal-tag{color:var(--trigger); background:#FBE6DC;}
+  .modal-close{
+    all:unset; cursor:pointer; color:var(--sub); font-size:22px; line-height:1; padding:2px 6px; border-radius:6px;
+  }
+  .modal-close:hover{background:var(--line); color:var(--ink);}
+  .modal h3{font-size:22px; margin:10px 0 2px;}
+  .modal .date-range{color:var(--sub); font-family:'JetBrains Mono',monospace; font-size:13px; margin-bottom:18px;}
+
+  .modal h4{
+    font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--sub);
+    margin:18px 0 8px; font-family:'JetBrains Mono',monospace; font-weight:600;
+  }
+  .modal ul{margin:0; padding-left:20px;}
+  .modal li{margin-bottom:7px; font-size:14.5px;}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;}
+  .tag{
+    font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 10px; border-radius:20px;
+    background:var(--ink); color:#fff;
+  }
+  .tag.hard{background:var(--trigger);}
+  .support{
+    margin-top:16px; background:#F4F6F4; border-left:3px solid var(--amber); border-radius:6px;
+    padding:11px 14px; font-size:13.5px;
+  }
+  .support b{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--amber-dim); margin-bottom:3px; font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- Glossary info-button ---------- */
+  .gterm{
+    border-bottom:1.5px dotted var(--amber-dim); cursor:pointer; position:relative;
+  }
+  .info-btn{
+    all:unset; display:inline-flex; align-items:center; justify-content:center;
+    width:15px; height:15px; border-radius:50%; background:var(--amber-dim); color:#1B2321;
+    font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; line-height:1;
+    cursor:pointer; margin-left:3px; vertical-align:middle; transition:background .15s ease, transform .15s ease;
+  }
+  .info-btn:hover, .info-btn.active{background:var(--amber); transform:scale(1.12);}
+  .gdef{
+    display:none; margin:8px 0 10px; padding:10px 13px; background:#FBF6EA;
+    border:1px solid #ecdcb0; border-radius:7px; font-size:13px; line-height:1.55; color:#4a4130;
+  }
+  .gdef.open{display:block;}
+  .gdef .src{
+    display:block; margin-top:6px; font-family:'JetBrains Mono',monospace; font-size:10.5px;
+    color:var(--amber-dim); letter-spacing:.02em;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{margin-top:48px; padding-top:22px; border-top:1px solid var(--line); font-size:12.5px; color:var(--sub);}
+  footer a{color:var(--ink);}
+  footer ul{padding-left:18px; margin:8px 0;}
+
+  @media (max-width:520px){
+    .scope{padding-left:0;}
+    .timeline{padding-left:52px;}
+    .spine{left:28px;}
+    .marker{left:-24px;}
+    .node.milestone .marker{left:-27px;}
+    .chevron{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span>Computer Science PhD · University of Montana</div>
+    <h1>PhD Roadmap</h1>
+    <div class="meta">
+      <div>Student<b>Bao Dang</b></div>
+      <div>Advisor<b>Dr. Anh Nguyen</b></div>
+      <div>Start<b>Fall 2026</b></div>
+    </div>
+  </header>
+
+  <div class="scope">
+    <div class="scope-label">SIGNAL: PROGRAM-TIMELINE&nbsp;&nbsp;·&nbsp;&nbsp;<span class="live">● LIVE</span></div>
+    <div class="timeline" id="timeline">
+      <div class="spine"></div>
+      <!-- nodes injected by JS -->
+    </div>
+  </div>
+
+  <footer>
+    <p><b>Primary source</b>  CS 2026-27 Graduate Handbook, provided directly by Prof. Jesse Johnson.</p>
+    <p><b>References</b></p>
+    <ul>
+      <li><a href="https://catalog.umt.edu/graduate/science/computer-science/computer-science-phd/">CS PhD  Academic Catalog 2026-2027</a> (credit total here is being corrected per Prof. Johnson)</li>
+      <li><a href="https://catalog.umt.edu/graduate/school-policies/">Graduate School Policies</a></li>
+      <li><a href="https://www.umt.edu/grad/current-students/graduate-student-handbook.php">Graduate School Handbook</a></li>
+      <li><a href="https://www.umt.edu/provost/academiccalendar/">Provost Academic Calendar</a></li>
+    </ul>
+  </footer>
+
+</div>
+
+<div class="modal-backdrop" id="backdrop">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-top">
+      <span class="modal-tag" id="modalTag">Semester</span>
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+    </div>
+    <h3 id="modalTitle"></h3>
+    <div class="date-range" id="modalDates"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  { type:'semester', tag:'Sem 1', title:'Fall 2026', start:'2026-08-24', end:'2026-12-11',
+    tasks:[
+      '"Thriving Together" (9 modules) required for all students',
+      'Graduate Student Orientation + CS department orientation',
+      'Coursework (≥6 course credits/semester)',
+      'Scope research direction with advisor'
+    ],
+    support:'Start identifying 2 CS faculty + 1 external faculty for the committee' },
+
+  { type:'semester', tag:'Sem 2', title:'Spring 2027', start:'2027-01-13', end:'2027-05-07',
+    tasks:[
+      'Continue coursework (≥6 course credits/semester)',
+      'Draft written coursework plan with committee'
+    ],
+    support:'End of Sem 2  Advisory Committee assembled + coursework plan approved'},
+
+  { type:'milestone', tag:'Milestone · End of Semester 2 (Year 1)', title:'Committee Formed + Coursework Plan Approved', start:'2027-05', end:'2027-05',
+    tasks:[
+      '5-member Advisory Committee formed: advisor + 2 CS faculty + 1 external faculty',
+      'Complete any missing prerequisite coursework',
+      'Committee approves the written coursework plan',
+    ],
+
+    support:'Sign off on committee roster and the written coursework plan.' },
+
+  { type:'semester', tag:'Sem 3', title:'Fall 2027', start:'2027-08-30', end:'2027-12-17',
+    tasks:[
+      'Continue coursework toward the 24 course-credit requirement',
+      'First official Advisory Committee meeting (≥1×/year required)',
+      'Build first robust study / prototype version'
+    ],
+    support:'Must meet committee ≥1×/year'},
+  { type:'semester', tag:'Sem 4', title:'Spring 2028', start:'2028-01-12', end:'2028-05-05',
+    tasks:[
+      'January  submit 1st Annual Evaluation (committee-approved)',
+      'Draft & submit Preliminary Research Proposal (~5 pages)',
+      'CS Seminar presentation  required once "some time in Year 2"'
+    ],
+   
+    support:['Annual evaluation due January', 
+    'Preliminary proposal  end of Semester 4', 
+    'Line-by-line feedback on the preliminary proposal, confirm the research question is scoped tightly enough.']},
+
+  { type:'milestone', tag:'Milestone · End of Semester 4 (Year 2)', title:'Preliminary Proposal Filed', start:'2028-05', end:'2028-05',
+    tasks:[
+      'Preliminary Research Proposal (~5 pages) submitted to committee',
+      'Describes completed / in-progress / planned work, key questions, and methodology',
+      'Year-2 CS Seminar presentation completed'
+    ],
+    support:'Confirm the proposal direction before Year 3 coursework wraps up.' },
+
+  { type:'semester', tag:'Sem 5', title:'Fall 2028', start:'2028-08-28', end:'2028-12-15',
+    tasks:[
+      'Aim to finish all coursework around now  the Handbook expects coursework done before the Comprehensive Exam',
+      'Comprehensive Exam: written (2 weeks) then oral (≤3 hours)',
+      'If the facial-sensing study involves human participants: submit IRB application before testing begins'
+    ],
+    deadlines:['Handbook deadline: Comprehensive Exam by end of Semester 5'],
+    support:'Help design comprehensive-exam questions with the committee; confirm whether the study needs IRB review.' },
+
+  { type:'semester', tag:'Sem 6', title:'Spring 2029', start:'2029-01-10', end:'2029-05-04',
+    tasks:[
+      'January  submit 2nd Annual Evaluation',
+      'Complete coursework (formal Handbook deadline for this row)',
+      'Write & publicly defend Final Research Proposal (10–25 pages)',
+      'CS Seminar presentation  required once "some time in Year 3"',
+      'Complete the 1-semester Graduate Teaching Requirement (GTA)  any time through Year 5 is technically allowed, but doing it around now keeps things on track'
+    ],
+    deadlines:['End of Semester 6  coursework complete + final proposal defended'],
+    support:'Mentor proposal defense prep; confirm GTA timing with the department.' },
+
+  { type:'milestone', tag:'Milestone · End of Semester 6 (Year 3)', title:'Advance to Candidacy', start:'2029-05', end:'2029-05',
+    tasks:[
+      'Coursework ✓ + Comprehensive Exam ✓ + Research Proposal defended ✓',
+      'Officially a PhD Candidate',
+      'Committee agrees publication expectations shortly after  typically 3 peer-reviewed manuscripts'
+    ],
+    support:'Set the publication bar and target venues together.' },
+
+  { type:'semester', tag:'Sem 7', title:'Fall 2029', start:'2029-08-27', end:'2029-12-14',
+    tasks:[
+      'Full-time dissertation research',
+      'Target manuscript #1 submitted',
+      'CS Seminar presentation  required once during Year 4 ("any time")'
+    ]},
+
+  { type:'semester', tag:'Sem 8', title:'Spring 2030', start:'2030-01-09', end:'2030-05-03',
+    tasks:['January  3rd Annual Evaluation','Target manuscript #2 submitted','Annual committee meeting'],
+    deadlines:['Annual evaluation due January'], support:'Co-authorship and revision strategy; confirm continued funding.' },
+
+  { type:'semester', tag:'Sem 9', title:'Fall 2030', start:'2030-08-26', end:'2030-12-13',
+    tasks:[
+      'Target manuscript #3 submitted',
+      'Begin full dissertation draft',
+      'CS Seminar  required each year from now until defense (Year 5+ rule); PhD defense itself will count as one'
+    ],
+    deadlines:[], support:null },
+
+  { type:'semester', tag:'Sem 10', title:'Spring 2031', start:'2031-01-08', end:'2031-05-02',
+    tasks:[
+      'January  4th Annual Evaluation; confirm Degree Works clear',
+      'Apply for graduation via GrizPortal  Handbook rule: due 1 semester prior to graduation',
+      '1 month before defense: advisor-approved dissertation to full committee',
+      '14 days before defense: dissertation to CS faculty + public notice via CS calendar',
+      'Schedule and hold the public defense'
+    ],
+    deadlines:['Graduation application  1 semester prior','Thesis to committee  1 month prior','Thesis to CS faculty + public notice  14 days prior'],
+    support:'Final draft review; approve defense date; final sign-off.' },
+
+  { type:'milestone', tag:'Milestone · End of Year 5', title:'Defense & Graduation', start:'2031-05', end:'2031-05',
+    tasks:[
+      '~1-hour public presentation, advertised via CS calendar ≥2 weeks in advance',
+      'Committee Q&A, pass with no more than one negative vote',
+      '"Reconsider" verdict allows one revised resubmission within 1–6 months, "fail" ends attempts',
+      'Final electronic dissertation submitted by Graduate School deadline'
+    ],
+    deadlines:['Est. Spring 2031  reconfirm exact dates that year'],
+    support:'Chair the defense, manage revision requests, confirm final submission is complete.' },
+];
+
+const HANDBOOK = 'CS 2026-27 Graduate Handbook';
+const GRADSCHOOL = 'UM Graduate School Handbook';
+
+// Every entry below is paraphrased directly from the two source handbooks 
+// no figures or rules here are invented. Each cites its exact source document.
+const GLOSSARY = {
+  'thriving together': { label:'Thriving Together', source:GRADSCHOOL,
+    body:'A mandatory 9-module online training required of every student in their first semester (any status  undergrad, grad, transfer), required by the state Office of the Commissioner of Higher Education. Access it via Canvas or the UM Prevention Education Programs page. Skipping it places a hold on your student account.' },
+  'annual evaluation': { label:'Annual Evaluation', source:HANDBOOK,
+    body:'A progress review the student submits every January starting in Year 2, which the Advisory Committee must approve. Two consecutive years of unsatisfactory progress, or unresolved committee concerns, can lead to academic probation or termination of the assistantship.' },
+  'advisory committee': { label:'Advisory Committee', source:HANDBOOK,
+    body:'At least 5 voting members: the Research Advisor, at least 2 CS faculty, and at least 1 faculty member from outside the department. Must be selected by the end of Semester 2.' },
+  'preliminary research proposal': { label:'Preliminary Research Proposal', source:HANDBOOK,
+    body:'A roughly 5-page document, due to the Advisory Committee by the end of Year 2, describing work completed, in progress, and planned toward the dissertation. It should focus on the key research questions, how they fit the wider field, and the intended methodology.' },
+  'final research proposal': { label:'Final Research Proposal', source:HANDBOOK,
+    body:'A 10–25 page document (plus references) due by the end of Year 3, functioning as an informal contract for what must be finished before graduation can be applied for. It must be presented and defended publicly; the committee decides pass/fail by majority vote. Failing a second attempt (allowed within 1 year of the first) ends the doctoral program.' },
+  'comprehensive exam': { label:'Comprehensive Exam', source:HANDBOOK,
+    body:'A two-part exam designed by the Advisory Committee (acting as the Examination Committee): a written portion over 2 consecutive weeks (~1500 words per answer), followed by an oral portion of up to 3 hours. Passing needs no more than one negative committee vote. A second attempt, if needed, must happen 1–3 months after the first oral exam. Failing twice ends the doctoral program (though a Master\u2019s may still be awarded).' },
+  'cs seminar': { label:'CS Seminar', source:HANDBOOK,
+    body:'Three separate obligations, easy to conflate: (1) ENROLL in the 1-credit seminar every single semester on campus  ongoing, not optional. (2) COORDINATE (organize/run) that seminar for exactly ONE semester total during your whole PhD  a one-time duty, not recurring. (3) PRESENT your own work in the seminar on a fixed schedule: once "some time in Year 2," once "some time in Year 3," once in Year 4, then every year from Year 5 onward until you defend (the defense itself counts as that year\'s presentation). If an advisor describes this as simply "one class per semester," it likely means obligation (1) only  worth double-checking (2) and (3) aren\'t being missed.' },
+  'advance to candidacy': { label:'Advance to Candidacy', source:HANDBOOK,
+    body:'The point where a student becomes an official "PhD Candidate," reached once all three are done: coursework complete, Comprehensive Exam passed, and the Research Proposal successfully defended. Per the Handbook this is "typically completed by the end of year 3."' },
+  'teaching requirement': { label:'Teaching Requirement (GTA)', source:HANDBOOK,
+    body:'All PhD students must do substantive teaching for at least one semester, typically as a Graduate Teaching Assistant. The Advisory Committee approves the specific activities that count. The deadline table lists this as allowed "any time" through Year 5+, so it is flexible rather than tied to one exact semester.' },
+  'irb': { label:'IRB', source:GRADSCHOOL,
+    body:'UM\u2019s board reviewing research that involves human subjects, per federal research-ethics definitions. If there\u2019s any doubt whether a project counts, the Handbook advises erring on the side of caution and checking with the IRB before starting.' },
+  'degree works': { label:'Degree Works', source:GRADSCHOOL,
+    body:'UM\u2019s online degree-audit tool, found inside GrizPortal, that tracks progress toward graduation and flags what\u2019s still missing. Graduate students are expected to review it at least once every semester and report any errors to their department.' },
+  '3 peer-reviewed manuscripts': { label:'Publication Expectation', source:HANDBOOK,
+    body:'The typical benchmark is 3 published, peer-reviewed manuscripts from the candidate\u2019s research  but the Handbook is explicit this should flex with the norms of the student\u2019s specific research area. The exact bar is set by the committee and agreed with the student shortly after passing the Comprehensive Exam, around the middle of Year 3.' },
+  'graduation via grizportal': { label:'Apply for Graduation', source:HANDBOOK,
+    body:'Per the Handbook\u2019s deadline table, this application is due "1 semester prior to graduation"  i.e., roughly a full semester before your final term, not just a few weeks before.' },
+  'defense': { label:'public defense', source:HANDBOOK,
+    body:'A public presentation of about 1 hour, advertised via the CS calendar at least 2 weeks ahead, followed by committee-only questions. The committee needs a week to decide; passing needs no more than one negative vote. A "reconsider" verdict allows one revised resubmission within 1\u20136 months; a "fail" ends further attempts. Note: the Handbook\u2019s deadline table separately lists the dissertation as due to committee 1 month before, and to the wider CS faculty 14 days before \u2014 slightly more generous than the "at least two weeks" mentioned in the narrative text, so this roadmap plans around the 1-month/14-day figures.' },
+};
+
+function annotate(text){
+  // escape any HTML first
+  const esc = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let out = esc;
+  const keys = Object.keys(GLOSSARY).sort((a,b)=>b.length-a.length);
+  keys.forEach(key=>{
+    const g = GLOSSARY[key];
+    const re = new RegExp('('+g.label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');
+    if(re.test(out) && !out.includes('data-gkey="'+key+'"')){
+      out = out.replace(re, `<span class="gterm">$1<button class="info-btn" data-gkey="${key}" title="More info">i</button></span>`);
+    }
+  });
+  return out;
+}
+const today = new Date();
+
+function fmtDate(d){
+  if(d.length===7){ // yyyy-mm milestone
+    const [y,m]=d.split('-');
+    return new Date(y,m-1).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  }
+  return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+
+// find current node: first whose end date hasn't passed yet
+let currentIdx = DATA.findIndex(d => new Date(d.end.length===7? d.end+'-28': d.end) >= today);
+if(currentIdx === -1) currentIdx = DATA.length-1;
+
+DATA.forEach((item, i)=>{
+  const node = document.createElement('div');
+  node.className = 'node' + (item.type==='milestone' ? ' milestone':'') + (i===currentIdx ? ' current':'');
+  node.innerHTML = `
+    <button class="node-btn" data-idx="${i}">
+      <span class="marker"></span>
+      <span class="node-body">
+        <div class="node-tag">${item.tag}</div>
+        <div class="node-title">${item.title}</div>
+        <div class="node-date mono">${fmtDate(item.start)}${item.start!==item.end? ' – '+fmtDate(item.end):''}</div>
+      </span>
+      <span class="chevron">›</span>
+    </button>`;
+  timeline.appendChild(node);
+});
+
+// reveal on scroll, with a safety fallback in case IntersectionObserver
+// is unavailable or a node never intersects (e.g. very tall viewports)
+if('IntersectionObserver' in window){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in-view'); io.unobserve(e.target); } });
+  },{threshold:.15});
+  document.querySelectorAll('.node').forEach(n=>io.observe(n));
+  setTimeout(()=>document.querySelectorAll('.node').forEach(n=>n.classList.add('in-view')), 2500);
+} else {
+  document.querySelectorAll('.node').forEach(n=>n.classList.add('in-view'));
+}
+
+// modal
+const backdrop = document.getElementById('backdrop');
+const modal = document.getElementById('modal');
+const modalTag = document.getElementById('modalTag');
+const modalTitle = document.getElementById('modalTitle');
+const modalDates = document.getElementById('modalDates');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(item){
+  modal.classList.toggle('is-milestone', item.type==='milestone');
+  modalTag.textContent = item.tag;
+  modalTitle.textContent = item.title;
+  modalDates.textContent = item.start===item.end ? fmtDate(item.start) : `${fmtDate(item.start)} – ${fmtDate(item.end)}`;
+
+  let html = '<h4>What needs to happen</h4><ul>' + item.tasks.map((t,i)=>
+    `<li>${annotate(t)}<div class="gdef" id="gdef-${i}"></div></li>`
+  ).join('') + '</ul>';
+  if(item.deadlines && item.deadlines.length){
+    html += '<div class="tags">' + item.deadlines.map(d=>`<span class="tag hard">${d}</span>`).join('') + '</div>';
+  }
+  if(item.support){
+    html += `<div class="support"><b>Notice</b>${item.support}</div>`;
+  }
+  modalBody.innerHTML = html;
+  backdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  backdrop.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+timeline.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.node-btn');
+  if(!btn) return;
+  openModal(DATA[+btn.dataset.idx]);
+});
+document.getElementById('modalClose').addEventListener('click', closeModal);
+backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) closeModal(); });
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+// glossary info-button toggle (event delegation, since modal content is rebuilt each open)
+modalBody.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.info-btn');
+  if(!btn) return;
+  const g = GLOSSARY[btn.dataset.gkey];
+  if(!g) return;
+  const box = btn.closest('li').querySelector('.gdef');
+  const isOpen = box.classList.contains('open');
+  // close any other open definitions in this modal first
+  modalBody.querySelectorAll('.gdef.open').forEach(el=>el.classList.remove('open'));
+  modalBody.querySelectorAll('.info-btn.active').forEach(el=>el.classList.remove('active'));
+  if(!isOpen){
+    box.innerHTML = `${g.body}<span class="src">Source: ${g.source}</span>`;
+    box.classList.add('open');
+    btn.classList.add('active');
+  }
+});
+</script>
+</body>
+</html>
